@@ -1,9 +1,9 @@
 SUBVOLUME="/"
 FSTYPE="btrfs"
 
-# Allow administrators to manage snapshots without naming a machine-specific user.
+# To grant access locally: sudo snapper -c root set-config "ALLOW_USERS=root $USER"
 ALLOW_USERS="root"
-ALLOW_GROUPS="wheel"
+ALLOW_GROUPS=""
 SYNC_ACL="yes"
 COMPARE="yes"
 

@@ -53,27 +53,15 @@ convert_to_png_copy() {
     chmod 644 "$dest" >/dev/null 2>&1 || true
 }
 
-portable_config_path() {
-    local path="$1"
-    if [[ "$path" == "$HOME"/* ]]; then
-        printf '$HOME/%s' "${path#"$HOME"/}"
-    else
-        printf '%s' "$path"
-    fi
-}
-
 write_wallpaper_vars() {
     local source="$1"
     local lock_path="$2"
-    local portable_source portable_lock
-    portable_source=$(portable_config_path "$source")
-    portable_lock=$(portable_config_path "$lock_path")
     mkdir -p "$CONFIG_DIR"
     {
-        printf '$HyprWallpaper = "%s"\n' "$portable_source"
-        printf '$HyprLockWallpaper = "%s"\n' "$portable_lock"
+        printf '$HyprWallpaper = "%s"\n' "${source/#"$HOME"\//\~/}"
+        printf '$HyprLockWallpaper = "%s"\n' "${lock_path/#"$HOME"\//\~/}"
     } > "$WALLPAPER_VARS"
-    printf '%s\n' "$portable_lock" > "$WALLPAPER_DEBUG"
+    printf '%s\n' "$lock_path" > "$WALLPAPER_DEBUG"
 }
 
 resolve_wallpaper_source() {
@@ -91,6 +79,7 @@ resolve_wallpaper_source() {
     # 2. hyprpaper autoconfig (set by set-wall.sh)
     if [ -f "$HYPRPAPER_AUTOCONF" ]; then
         target=$(grep -m1 '^wallpaper=' "$HYPRPAPER_AUTOCONF" 2>/dev/null | cut -d',' -f2- || true)
+        target=${target/#\~\//$HOME/}
         if [ -n "$target" ] && [ -f "$target" ]; then
             printf '%s' "$target"
             return 0
@@ -116,10 +105,11 @@ sync_wallpaper_var() {
     local recorded_source recorded_lock
     recorded_source=$(awk -F'"' '/\$HyprWallpaper/ {print $2; exit}' "$WALLPAPER_VARS" 2>/dev/null) || true
     recorded_lock=$(awk -F'"' '/\$HyprLockWallpaper/ {print $2; exit}' "$WALLPAPER_VARS" 2>/dev/null) || true
+    recorded_source=${recorded_source/#\~\//$HOME/}
+    recorded_lock=${recorded_lock/#\~\//$HOME/}
     if [ -n "$recorded_source" ] && [ "$recorded_source" = "$path" ] && \
        [ -n "$recorded_lock" ] && [ -f "$recorded_lock" ]; then
-        portable_config_path "$recorded_lock" > "$WALLPAPER_DEBUG"
-        printf '\n' >> "$WALLPAPER_DEBUG"
+        printf '%s\n' "$recorded_lock" > "$WALLPAPER_DEBUG"
         return
     fi
 
