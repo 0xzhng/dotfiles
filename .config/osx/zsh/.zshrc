@@ -28,8 +28,6 @@ export VLLM_API_KEY="dummy"
 if [[ -r "$HOME/dotfiles/.env" ]]; then
   source "$HOME/dotfiles/.env"
   typeset +x LOCAL_LLM_API_KEY DECODO_PROXY_URL \
-    LLAMA_SERVER_MODEL LLAMA_SERVER_ALIAS LLAMA_SERVER_API_KEY_FILE \
-    QWEN_IMAGE_MODEL QWEN_IMAGE_TEXT_ENCODER QWEN_IMAGE_VAE \
     MLX_WHISPER_SMALL_MODEL MLX_WHISPER_MEDIUM_MODEL MLX_WHISPER_LARGE_MODEL
 fi
 
@@ -40,94 +38,69 @@ mlx-whisper() {
     python3 "$HOME/dotfiles/.config/osx/zsh/mlx_whisper.py" "$@"
 }
 
-qwen3.8-GGUF() {
-  local model="${LLAMA_SERVER_MODEL:-}"
-  local model_alias="${LLAMA_SERVER_ALIAS:-}"
-  local api_key_file="${LLAMA_SERVER_API_KEY_FILE:-}"
-  if [[ -z "$model" || -z "$model_alias" || -z "$api_key_file" ]]; then
-    echo "Set LLAMA_SERVER_MODEL, LLAMA_SERVER_ALIAS, and LLAMA_SERVER_API_KEY_FILE in $HOME/dotfiles/.env."
-    return 1
-  fi
-  if [[ ! -f "$model" ]]; then
-    echo "GGUF model not found: $model"
-    return 1
-  fi
-  if [[ ! -r "$api_key_file" ]]; then
-    echo "llama.cpp API key file not readable: $api_key_file"
-    return 1
-  fi
 
-  command llama-server \
-    --model "$model" \
-    --alias "$model_alias" \
-    --host 0.0.0.0 \
-    --port 8080 \
-    --api-key-file "$api_key_file" \
-    --ctx-size 0 \
-    --n-gpu-layers 99 \
-    --flash-attn on \
-    --cache-type-k q8_0 \
-    --cache-type-v q8_0 \
-    --reasoning auto \
-    --reasoning-format deepseek \
-    --chat-template-kwargs '{"reasoning_effort":"medium","preserve_thinking":false}' \
-    --n-predict 16384 \
-    --temp 1.0 \
-    --top-p 0.95 \
-    --top-k 20 \
-    "$@"
-}
-
-qwen2.1-image() {
-  local runtime="$HOME/.local/bin/sd-cli"
-  if [[ ! -x "$runtime" ]]; then
-    echo "Image runtime not found: $runtime"
-    return 1
-  fi
-  if [[ "$#" -eq 0 ]]; then
-    echo 'Usage: qwen2.1-image -p "your prompt" -o image.png [sd-cli options]'
-    return 2
-  fi
-  if [[ "$1" == "--help" || "$1" == "-h" ]]; then
-    command "$runtime" --help
-    return $?
-  fi
-  local file
-  for file in "${QWEN_IMAGE_MODEL:-}" "${QWEN_IMAGE_TEXT_ENCODER:-}" "${QWEN_IMAGE_VAE:-}"; do
-    if [[ ! -r "$file" ]]; then
-      echo "Qwen Image model, text encoder, or VAE missing: $file"
-      echo "Check QWEN_IMAGE_MODEL, QWEN_IMAGE_TEXT_ENCODER, and QWEN_IMAGE_VAE in $HOME/dotfiles/.env."
+inkling-server() (
+  local key_file="$HOME/.omlx/inkling-api-key" models
+  [[ -s "$key_file" ]] || { print -u2 "Missing oMLX API key: $key_file"; return 1; }
+  export OMLX_API_KEY="$(<"$key_file")"
+  if models=$(curl -fs --max-time 2 -H "Authorization: Bearer $OMLX_API_KEY" http://127.0.0.1:8089/v1/models); then
+    if ! jq -e '[.data[]?.id] | (index("Inkling-2-Mini-Uncensored-oQ6-mtp") != null and index("Inkling-2-Mini-Uncensored-oQ4-mtp") != null)' >/dev/null 2>&1 <<< "$models"; then
+      print -u2 "Port 8089 is serving a different model set; stop that server before starting Inkling."
       return 1
     fi
-  done
+    if (( $# )); then
+      print -u2 "Inkling is already serving on port 8089; stop it before changing options."
+      return 1
+    fi
+    print "Inkling oQ6 and oQ4 are already serving on port 8089."
+    return 0
+  fi
+  # CLI host, port and model-dir flags would rewrite shared oMLX settings.
+  export OMLX_HOST=127.0.0.1 OMLX_PORT=8089 OMLX_MODEL_DIR="$HOME/.omlx/models,$HOME/.omlx/models-oq4"
+  exec /opt/homebrew/bin/omlx serve "$@"
+)
 
-  # The INT8 text encoder requires CPU kernels unavailable in the Metal backend.
-  command "$runtime" \
-    --diffusion-model "$QWEN_IMAGE_MODEL" \
-    --llm "$QWEN_IMAGE_TEXT_ENCODER" \
-    --vae "$QWEN_IMAGE_VAE" \
-    --cfg-scale 6.0 \
-    --sampling-method euler \
-    --offload-to-cpu \
-    --backend te=cpu \
-    "$@"
+inkling-oq4() {
+  inkling-server "$@"
 }
 
+inkling-bare-speed() {
+  /opt/homebrew/bin/mtplx serve \
+    --model Youssofal/Inkling-2-Mini-MTPLX-Bare-Speed \
+    --host 127.0.0.1 --port 8000 "$@"
+}
+
+inkling-3bit() (
+  export HF_HUB_OFFLINE=1
+  exec "$HOME/.local/share/inkling-3bit/venv/bin/python" \
+    "$HOME/dotfiles/.config/osx/zsh/inkling_server.py" \
+    --model barozp/Inkling-2-Mini-Uncensored-MLX-3bit \
+    --host 127.0.0.1 --port 8091 --allowed-origins '' \
+    --prefill-step-size 512 --decode-concurrency 1 --prompt-concurrency 1 \
+    --prompt-cache-size 2 --prompt-cache-bytes 2GB \
+    --max-tokens 4096 --temp 1.0 --chat-template-args '{"reasoning_effort":"medium"}' "$@"
+)
+
 list() {
-  if [[ "$#" -eq 1 && "$1" == "--models" ]]; then
+  if [[ "$#" -eq 1 && ( "$1" == "--models" || "$1" == "--model" ) ]]; then
     printf '%-20s %s\n' \
-      "qwen2.1-image" "Qwen Image 2.1 — image generation" \
-      "qwen3.8-GGUF" "Qwen 3.8 27B Q8_0 — llama.cpp on :8080" \
+      "inkling-server" "Inkling 2 Mini oQ6 and oQ4 — oMLX + DSpark on :8089" \
+      "inkling-oq4" "Alias for inkling-server (shared oMLX on :8089)" \
+      "inkling-bare-speed" "Inkling 2 Mini Bare Speed — MTPLX on :8000" \
+      "inkling-3bit" "Inkling 2 Mini Abliterated 3-bit — MLX-LM on :8091" \
       "mlx-whisper-server" "MLX Whisper dictation — F5 while enabled"
     return 0
   fi
 
-  echo "Usage: list --models"
+  echo "Usage: list --model (or --models)"
   return 2
 }
 
 # Remove retired launchers when this file is sourced in an existing shell.
-unfunction qwen-server qwenmlx-server qwen3.6-mlx prism-server \
+unfunction qwen3.8-mlx qwen3.8-mlx6 qwen3.8-mlx8 _qwen38_mlx \
+  qwen-server qwenmlx-server qwen3.6-mlx prism-server \
+  qwen2.1-image qwen3.8-GGUF qwen3.8-flash-next \
+  qwen3.8-splash8 qwen3.8-splash6 _qwen38_splash \
   llm-server-local _mtplx_server_local _mlx_vlm_primary_local \
   _mlx_vlm_secondary_local _register_private_command 2>/dev/null || true
 

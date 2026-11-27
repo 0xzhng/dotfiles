@@ -2,6 +2,7 @@
 require("items.apple")
 require("items.spaces")
 require("items.widgets.codexbar")
+require("items.widgets.altserver")
 require("items.widgets.waller")
 require("items.widgets.temperature")
 require("items.calendar")

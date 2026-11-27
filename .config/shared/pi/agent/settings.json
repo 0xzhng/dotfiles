@@ -1,7 +1,7 @@
 {
-  "lastChangelogVersion": "1.5.0",
+  "lastChangelogVersion": "1.6.1",
   "defaultProvider": "openai-codex",
-  "defaultModel": "gpt-6.1-sol",
+  "defaultModel": "gpt-6.2-sol",
   "defaultThinkingLevel": "medium",
   "transport": "sse",
   "thinkingBudgets": {
@@ -16,21 +16,23 @@
     "npm:context-mode",
     "npm:pi-btw",
     "npm:@plannotator/pi-extension",
-    "npm:pi-plan-mode",
     "npm:pi-nvidia-nim",
     "npm:pi-powerline-footer",
     "npm:pi-image-tools",
     "npm:@injaneity/pi-computer-use",
     "npm:@samfp/pi-memory",
-    "npm:@kinarajv/pi-tps-extensions",
     "npm:@baggiiiie/pi-goal",
     "npm:pi-subagents",
     "npm:@juicesharp/rpiv-ask-user-question",
-    "npm:pi-openai-fast-mode",
     "npm:pi-token-burden",
     "npm:@diegopetrucci/pi-context-inspector",
     "git:github.com/DietrichGebert/ponytail",
-    "npm:pi-kanban"
+    "npm:pi-kanban",
+    "npm:@calesennett/pi-codex-fast",
+    "npm:@justjoshn/pi-google-oauth-v2",
+    "npm:pi-mobile",
+    "npm:pi-tps-stats",
+    "npm:pi-token-speed"
   ],
   "extensions": [
     "~/dotfiles/.config/shared/pi/agent/extensions/codex-usage.ts"
@@ -45,8 +47,14 @@
     "{\"source\":\"npm:pi-powerline-footer\",\"scope\":\"user\"}": "0.22.0",
     "{\"source\":\"npm:pi-image-tools\",\"scope\":\"user\"}": "1.4.0",
     "{\"source\":\"npm:@samfp/pi-memory\",\"scope\":\"user\"}": "1.6.1",
-    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.84.0",
+    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
     "{\"source\":\"npm:pi-token-burden\",\"scope\":\"user\"}": "0.6.5",
-    "{\"source\":\"npm:pi-kanban\",\"scope\":\"user\"}": "2.0.0"
+    "{\"source\":\"npm:pi-kanban\",\"scope\":\"user\"}": "2.0.0",
+    "{\"source\":\"npm:@spences10/pi-lsp\",\"scope\":\"user\"}": "0.1.0",
+    "{\"source\":\"npm:@diegopetrucci/pi-context-inspector\",\"scope\":\"user\"}": "0.1.19"
+  },
+  "pi-codex-fast": {
+    "enabled": false,
+    "mode": "off"
   }
 }

@@ -138,3 +138,24 @@ waller_status = 2
 update_waller()
 assert(items["widgets.waller"].properties.drawing == false)
 print("Waller open/closed/error visibility tests passed.")
+
+local altserver_status = 1
+sbar.exec = function(command, callback)
+  assert(command:find('pgrep -x AltServer >/dev/null && osascript', 1, true))
+  assert(command:find('plugins/altserver_menu.applescript', 1, true))
+  callback("", altserver_status)
+end
+require("items.widgets.altserver")
+local altserver = items["widgets.altserver"].properties
+local update_altserver = listeners.routine["widgets.altserver"]
+assert(altserver.position == "left" and altserver.drawing == false)
+assert(altserver.click_script:match('altserver_menu%.applescript" click$'))
+update_altserver()
+assert(altserver.drawing == false)
+altserver_status = 0
+update_altserver()
+assert(altserver.drawing == true)
+altserver_status = 1
+update_altserver()
+assert(altserver.drawing == false)
+print("AltServer status-item visibility and click wiring tests passed.")

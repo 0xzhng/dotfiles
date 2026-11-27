@@ -1,5 +1,85 @@
 {
   "providers": {
+    "mlx-lm-inkling": {
+      "baseUrl": "http://127.0.0.1:8091/v1",
+      "api": "openai-completions",
+      "apiKey": "local",
+      "models": [
+        {
+          "id": "barozp/Inkling-2-Mini-Uncensored-MLX-3bit",
+          "name": "Inkling 2 Mini Abliterated 3-bit (MLX-LM)",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": "none"
+          },
+          "input": [
+            "text"
+          ],
+          "contextWindow": 65536,
+          "maxTokens": 4096,
+          "compat": {
+            "supportsDeveloperRole": false,
+            "supportsReasoningEffort": false,
+            "thinkingFormat": "chat-template",
+            "chatTemplateKwargs": {
+              "reasoning_effort": {
+                "$var": "thinking.effort"
+              }
+            },
+            "maxTokensField": "max_tokens"
+          }
+        }
+      ]
+    },
+    "mtplx-inkling": {
+      "baseUrl": "http://127.0.0.1:8000/v1",
+      "api": "openai-completions",
+      "apiKey": "local",
+      "models": [
+        {
+          "id": "mtplx-inkling-2-mini-bare-speed",
+          "name": "Inkling 2 Mini Bare Speed (MTPLX)",
+          "reasoning": true,
+          "compat": {
+            "supportsDeveloperRole": false,
+            "thinkingFormat": "qwen",
+            "supportsReasoningEffort": false
+          },
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 434176,
+          "maxTokens": 16384
+        }
+      ]
+    },
+    "omlx": {
+      "baseUrl": "http://127.0.0.1:8089/v1",
+      "api": "openai-completions",
+      "apiKey": "!cat \"$HOME/.omlx/inkling-api-key\"",
+      "models": [
+        {
+          "id": "Inkling-2-Mini-Uncensored-oQ6-mtp",
+          "name": "Inkling 2 Mini Uncensored oQ6 (oMLX)",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": "none",
+            "xhigh": "xhigh"
+          },
+          "compat": {
+            "supportsDeveloperRole": false,
+            "supportsReasoningEffort": true
+          },
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 1048576,
+          "maxTokens": 16384
+        }
+      ]
+    },
     "openrouter": {
       "apiKey": "$OPENROUTER_API_KEY",
       "models": [
@@ -23,41 +103,6 @@
       "api": "openai-completions",
       "baseUrl": "https://openrouter.ai/api/v1"
     },
-    "llama-cpp": {
-      "baseUrl": "http://127.0.0.1:8080/v1",
-      "api": "openai-completions",
-      "apiKey": "!cat \"$HOME/.config/llama.cpp/api-key\"",
-      "compat": {
-        "thinkingFormat": "qwen-chat-template",
-        "supportsDeveloperRole": false,
-        "supportsReasoningEffort": true
-      },
-      "models": [
-        {
-          "id": "qwen3.8-27b-gguf",
-          "name": "Qwen3.8 27B OBLITERATED (Q8_0, local)",
-          "reasoning": true,
-          "input": [
-            "text"
-          ],
-          "maxTokens": 16384,
-          "contextWindow": 262144,
-          "samplingParams": {
-            "temperature": 1.0,
-            "top_p": 0.95,
-            "top_k": 20
-          },
-          "thinkingLevelMap": {
-            "minimal": null,
-            "low": "low",
-            "medium": "medium",
-            "high": "xhigh",
-            "xhigh": "xhigh",
-            "max": null
-          }
-        }
-      ]
-    },
     "openai": {
       "modelOverrides": {
         "gpt-5.6-sol": {
@@ -77,6 +122,9 @@
     },
     "nvidia-nim": {
       "modelOverrides": {
+        "moonshotai/kimi-k3.1-pro": {
+          "contextWindow": 1048576
+        },
         "z-ai/glm-5.2": {
           "contextWindow": 1000000,
           "input": [
@@ -85,6 +133,32 @@
           ]
         }
       }
+    },
+    "omlx-oq4": {
+      "baseUrl": "http://127.0.0.1:8089/v1",
+      "api": "openai-completions",
+      "apiKey": "!cat \"$HOME/.omlx/inkling-api-key\"",
+      "models": [
+        {
+          "id": "Inkling-2-Mini-Uncensored-oQ4-mtp",
+          "name": "Inkling 2 Mini Uncensored oQ4 (oMLX)",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": "none",
+            "xhigh": "xhigh"
+          },
+          "compat": {
+            "supportsDeveloperRole": false,
+            "supportsReasoningEffort": true
+          },
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 1048576,
+          "maxTokens": 16384
+        }
+      ]
     }
   }
 }

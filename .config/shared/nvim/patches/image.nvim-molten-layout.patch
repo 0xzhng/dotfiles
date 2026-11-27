@@ -1,0 +1,42 @@
+diff --git a/lua/image/image.lua b/lua/image/image.lua
+index 31136d8..ae56d56 100644
+--- a/lua/image/image.lua
++++ b/lua/image/image.lua
+@@ -110,7 +110,12 @@ function Image:render(geometry)
+     if was_rendered then
+       -- reserve virtual lines for inline images, reduced only when overlap is explicitly set
+       local reserved_lines = utils.virtual_padding.get_reserved_lines(height, self.render_offset_top, self.overlap)
+-      local has_up_to_date_extmark = previous_extmark and previous_extmark.height == reserved_lines
++      local actual_position = previous_extmark
++        and vim.api.nvim_buf_get_extmark_by_id(self.buffer, self.global_state.extmarks_namespace, previous_extmark.id, {})
++      local has_up_to_date_extmark = previous_extmark
++        and previous_extmark.height == reserved_lines
++        and actual_position[1] == math.max(row or 0, 0)
++        and actual_position[2] == math.max(col or 0, 0)
+ 
+       if not has_up_to_date_extmark then
+         if previous_extmark ~= nil then
+diff --git a/lua/image/renderer.lua b/lua/image/renderer.lua
+index 5d479bf..0412a8b 100644
+--- a/lua/image/renderer.lua
++++ b/lua/image/renderer.lua
+@@ -461,16 +461,9 @@ local render = function(image)
+     local is_partial_scroll = false
+ 
+     -- calculate screen position based on window type
+-    if window and window.is_floating then
+-      -- for floating windows, the position is relative to the window's content area
+-      screen_pos = {
+-        row = window.rect.top + original_y + 1,
+-        col = window.rect.left + original_x + 1,
+-      }
+-    else
+-      -- for normal windows, we call screenpos (original_y is 0-indexed, screenpos wants 1-indexed)
+-      screen_pos = vim.fn.screenpos(image.window, math.max(1, original_y + 1), original_x + 1)
+-    end
++    -- Floating buffers can contain virtual lines too (for example Molten plots).
++    -- screenpos accounts for their padding and for scrolling in both window types.
++    screen_pos = vim.fn.screenpos(image.window, math.max(1, original_y + 1), original_x + 1)
+ 
+     if
+       screen_pos.col == 0 --

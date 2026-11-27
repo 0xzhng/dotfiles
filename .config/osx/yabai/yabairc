@@ -57,6 +57,8 @@ if [ "$CURRENT" -lt "$TARGET_SPACES" ]; then
 fi
 
 # ── Window Rules ────────────────────────────────────────────
+# Ctrl+Space uses the normal ChatGPT app, not a separate scratchpad space.
+yabai -m rule --add label=chatgpt-float app="^ChatGPT$" subrole="^AXStandardWindow$" manage=off sub-layer=above
 yabai -m rule --add app="^System Preferences$" manage=off
 yabai -m rule --add app="^System Settings$" manage=off
 yabai -m rule --add app="^Calculator$" manage=off

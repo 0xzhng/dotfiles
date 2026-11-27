@@ -5,7 +5,7 @@ command = /bin/zsh
 macos-option-as-alt = true
 
 font-family = "JetBrainsMono Nerd Font"
-font-size = 13
+font-size = 20
 font-shaping-break = cursor
 
 window-decoration = auto
