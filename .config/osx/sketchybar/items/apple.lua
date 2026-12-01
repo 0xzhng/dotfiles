@@ -11,7 +11,8 @@ local apple = sbar.add("item", "apple", {
   label = { drawing = false },
   background = { drawing = false, border_width = 0 },
   padding_left = 1, padding_right = 1,
-  popup = { drawing = false, align = "left", horizontal = false, height = 32, y_offset = 4 },
+  -- Overlap the bar so crossing the seam does not fire mouse.exited.global.
+  popup = { drawing = false, align = "left", horizontal = false, height = 32, y_offset = -2 },
 })
 sbar.add("item", { position = "left", width = settings.group_paddings })
 
@@ -22,7 +23,7 @@ end
 apple:subscribe("mouse.clicked", function()
   apple:set({ popup = { drawing = "toggle" } })
 end)
-apple:subscribe({ "mouse.exited", "mouse.exited.global", "front_app_switched", "system_woke" }, close_menu)
+apple:subscribe({ "mouse.exited.global", "front_app_switched", "system_woke" }, close_menu)
 
 for _, entry in ipairs({
   { "about", "About This Mac" },

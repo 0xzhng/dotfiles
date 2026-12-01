@@ -26,12 +26,14 @@ sbar = {
 dofile("items/apple.lua")
 local apple = assert(items.apple)
 assert(not apple.properties.click_script, "Apple must not open the native menu")
+assert(apple.properties.popup.y_offset < 0, "The popup must overlap the bar for pointer travel")
+assert(not apple.listeners["mouse.exited"], "Leaving the logo must not dismiss the popup")
 assert(apple.properties.popup.drawing == false)
 apple.listeners["mouse.clicked"]()
 assert(apple.properties.popup.drawing == true)
 apple.listeners["mouse.clicked"]()
 assert(apple.properties.popup.drawing == false)
-for _, event in ipairs({ "mouse.exited", "mouse.exited.global", "front_app_switched", "system_woke" }) do
+for _, event in ipairs({ "mouse.exited.global", "front_app_switched", "system_woke" }) do
   apple.listeners["mouse.clicked"]()
   apple.listeners[event]()
   assert(apple.properties.popup.drawing == false, event)
