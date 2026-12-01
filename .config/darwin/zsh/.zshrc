@@ -35,7 +35,7 @@ mlx-whisper() {
   MLX_WHISPER_SMALL_MODEL="$MLX_WHISPER_SMALL_MODEL" \
   MLX_WHISPER_MEDIUM_MODEL="$MLX_WHISPER_MEDIUM_MODEL" \
   MLX_WHISPER_LARGE_MODEL="$MLX_WHISPER_LARGE_MODEL" \
-    python3 "$HOME/dotfiles/.config/osx/zsh/mlx_whisper.py" "$@"
+    python3 "$HOME/dotfiles/.config/darwin/zsh/mlx_whisper.py" "$@"
 }
 
 
@@ -73,7 +73,7 @@ inkling-bare-speed() {
 inkling-3bit() (
   export HF_HUB_OFFLINE=1
   exec "$HOME/.local/share/inkling-3bit/venv/bin/python" \
-    "$HOME/dotfiles/.config/osx/zsh/inkling_server.py" \
+    "$HOME/dotfiles/.config/darwin/zsh/inkling_server.py" \
     --model barozp/Inkling-2-Mini-Uncensored-MLX-3bit \
     --host 127.0.0.1 --port 8091 --allowed-origins '' \
     --prefill-step-size 512 --decode-concurrency 1 --prompt-concurrency 1 \

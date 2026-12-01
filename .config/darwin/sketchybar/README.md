@@ -30,13 +30,13 @@ lua tests/apple.lua
 ```
 
 SketchyBar starts at GUI login and automatically relaunches if it exits, via the per-user `local.sketchybar` LaunchAgent (no sudo/Homebrew tap trust change).
-`~/Library/LaunchAgents/local.sketchybar.plist` links to `~/dotfiles/.config/osx/launchagents/local.sketchybar.plist`.
+`~/Library/LaunchAgents/local.sketchybar.plist` links to `~/dotfiles/.config/darwin/launchagents/local.sketchybar.plist`.
 Runtime log: `~/.local/state/sketchybar/sketchybar.log`.
 
 ## Backup / native menu bar
 
 Previous config: `~/.local/state/sketchybar/backups/20261016-034627/config`.
-The `~/.config/sketchybar` symlink still points to `~/dotfiles/.config/osx/sketchybar`.
+The `~/.config/sketchybar` symlink points to `~/dotfiles/.config/darwin/sketchybar`.
 
 At the user's request the native menu bar is set to auto-hide (Always):
 `NSGlobalDomain._HIHideMenuBar=true`, `AppleMenuBarVisibleInFullscreen=false`,
@@ -44,5 +44,5 @@ At the user's request the native menu bar is set to auto-hide (Always):
 Previously these were `false`, `true`, and `3` (Never), respectively.
 A distributed `AppleInterfaceMenuBarHidingChangedNotification` applies the setting live.
 
-The Hammerspoon top-edge guard is enabled in `~/.hammerspoon/init.lua`. Restored from commit `79a3e0c`, it combines a mouse/drag event tap with an 8 ms timer checking the actual cursor (the later event-only version did not reliably prevent reveal). Only the top 3 pixels are guarded; the pointer is moved to 6 pixels below the screen's top edge, leaving SketchyBar's controls accessible. Both `menubarGuard` and `menubarGuardTimer` are retained globally. Hammerspoon must remain running with Accessibility access. This is a pointer workaround, not a macOS system-wide menu-disable setting; timer delays can still affect it under load. Test: `lua ~/dotfiles/.config/osx/hammerspoon/tests/menubar-guard.lua` (not loaded by Hammerspoon).
+The Hammerspoon top-edge guard is enabled in `~/.hammerspoon/init.lua`. Restored from commit `79a3e0c`, it combines a mouse/drag event tap with an 8 ms timer checking the actual cursor (the later event-only version did not reliably prevent reveal). Only the top 3 pixels are guarded; the pointer is moved to 6 pixels below the screen's top edge, leaving SketchyBar's controls accessible. Both `menubarGuard` and `menubarGuardTimer` are retained globally. Hammerspoon must remain running with Accessibility access. This is a pointer workaround, not a macOS system-wide menu-disable setting; timer delays can still affect it under load. Test: `lua ~/dotfiles/.config/darwin/hammerspoon/tests/menubar-guard.lua` (not loaded by Hammerspoon).
 Hammerspoon init backup: `~/.hammerspoon/init.lua.before-menubar-guard-20261016`.
