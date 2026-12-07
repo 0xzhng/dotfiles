@@ -44,7 +44,7 @@ inkling-server() (
   [[ -s "$key_file" ]] || { print -u2 "Missing oMLX API key: $key_file"; return 1; }
   export OMLX_API_KEY="$(<"$key_file")"
   if models=$(curl -fs --max-time 2 -H "Authorization: Bearer $OMLX_API_KEY" http://127.0.0.1:8089/v1/models); then
-    if ! jq -e '[.data[]?.id] | (index("Inkling-2-Mini-Uncensored-oQ6-mtp") != null and index("Inkling-2-Mini-Uncensored-oQ4-mtp") != null)' >/dev/null 2>&1 <<< "$models"; then
+    if ! jq -e '[.data[]?.id] | (index("Inkling-2-Mini-Uncensored-oQ6-mtp") != null)' >/dev/null 2>&1 <<< "$models"; then
       print -u2 "Port 8089 is serving a different model set; stop that server before starting Inkling."
       return 1
     fi
@@ -52,42 +52,19 @@ inkling-server() (
       print -u2 "Inkling is already serving on port 8089; stop it before changing options."
       return 1
     fi
-    print "Inkling oQ6 and oQ4 are already serving on port 8089."
+    print "Inkling oQ6 is already serving on port 8089."
     return 0
   fi
   # CLI host, port and model-dir flags would rewrite shared oMLX settings.
-  export OMLX_HOST=127.0.0.1 OMLX_PORT=8089 OMLX_MODEL_DIR="$HOME/.omlx/models,$HOME/.omlx/models-oq4"
+  export OMLX_HOST=127.0.0.1 OMLX_PORT=8089 OMLX_MODEL_DIR="$HOME/.omlx/models"
   exec /opt/homebrew/bin/omlx serve "$@"
 )
 
-inkling-oq4() {
-  inkling-server "$@"
-}
-
-inkling-bare-speed() {
-  /opt/homebrew/bin/mtplx serve \
-    --model Youssofal/Inkling-2-Mini-MTPLX-Bare-Speed \
-    --host 127.0.0.1 --port 8000 "$@"
-}
-
-inkling-3bit() (
-  export HF_HUB_OFFLINE=1
-  exec "$HOME/.local/share/inkling-3bit/venv/bin/python" \
-    "$HOME/dotfiles/.config/darwin/zsh/inkling_server.py" \
-    --model barozp/Inkling-2-Mini-Uncensored-MLX-3bit \
-    --host 127.0.0.1 --port 8091 --allowed-origins '' \
-    --prefill-step-size 512 --decode-concurrency 1 --prompt-concurrency 1 \
-    --prompt-cache-size 2 --prompt-cache-bytes 2GB \
-    --max-tokens 4096 --temp 1.0 --chat-template-args '{"reasoning_effort":"medium"}' "$@"
-)
 
 list() {
   if [[ "$#" -eq 1 && ( "$1" == "--models" || "$1" == "--model" ) ]]; then
     printf '%-20s %s\n' \
-      "inkling-server" "Inkling 2 Mini oQ6 and oQ4 — oMLX + DSpark on :8089" \
-      "inkling-oq4" "Alias for inkling-server (shared oMLX on :8089)" \
-      "inkling-bare-speed" "Inkling 2 Mini Bare Speed — MTPLX on :8000" \
-      "inkling-3bit" "Inkling 2 Mini Abliterated 3-bit — MLX-LM on :8091" \
+      "inkling-server" "Inkling 2 Mini oQ6 — oMLX + DFlash2 on :8089" \
       "mlx-whisper-server" "MLX Whisper dictation — F5 while enabled"
     return 0
   fi
@@ -101,6 +78,7 @@ unfunction qwen3.8-mlx qwen3.8-mlx6 qwen3.8-mlx8 _qwen38_mlx \
   qwen-server qwenmlx-server qwen3.6-mlx prism-server \
   qwen2.1-image qwen3.8-GGUF qwen3.8-flash-next \
   qwen3.8-splash8 qwen3.8-splash6 _qwen38_splash \
+  inkling-bare-speed inkling-3bit inkling-oq4 \
   llm-server-local _mtplx_server_local _mlx_vlm_primary_local \
   _mlx_vlm_secondary_local _register_private_command 2>/dev/null || true
 

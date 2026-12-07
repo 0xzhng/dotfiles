@@ -66,7 +66,7 @@ alt - 0x16 : ~/.config/skhd/scripts/focus_or_create_space.sh 6
 alt - 0x1A : ~/.config/skhd/scripts/focus_or_create_space.sh 7
 alt - 0x1C : ~/.config/skhd/scripts/focus_or_create_space.sh 8
 alt - 0x19 : ~/.config/skhd/scripts/focus_or_create_space.sh 9
-alt - 0x1D : ~/.config/skhd/scripts/focus_or_create_space.sh 10
+alt - 0x1D : ~/.config/skhd/scripts/focus_or_create_space.sh 0
 
 # ── Move Window to Workspace ───────────────────────────────
 shift + alt - 0x12 : ~/.config/skhd/scripts/move_hovered_to_space.sh 1
@@ -78,10 +78,10 @@ shift + alt - 0x16 : ~/.config/skhd/scripts/move_hovered_to_space.sh 6
 shift + alt - 0x1A : ~/.config/skhd/scripts/move_hovered_to_space.sh 7
 shift + alt - 0x1C : ~/.config/skhd/scripts/move_hovered_to_space.sh 8
 shift + alt - 0x19 : ~/.config/skhd/scripts/move_hovered_to_space.sh 9
-shift + alt - 0x1D : ~/.config/skhd/scripts/move_hovered_to_space.sh 10
+shift + alt - 0x1D : ~/.config/skhd/scripts/move_hovered_to_space.sh 0
 
 # ── Workspace Management ───────────────────────────────────
-alt - n : yabai -m space --create 2>/dev/null && yabai -m space --focus last 2>/dev/null
+alt - n : ~/.config/skhd/scripts/focus_or_create_space.sh next
 alt - tab : yabai -m window --focus stack.next || yabai -m window --focus stack.first
 shift + alt - tab : yabai -m window --focus stack.prev || yabai -m window --focus stack.last
 

@@ -46,16 +46,6 @@ for event in display_added display_removed display_moved space_created space_cha
         action="$HOME/.config/yabai/scripts/external_bar_gap.sh"
 done
 
-# ── Workspace Setup ─────────────────────────────────────────
-TARGET_SPACES=7
-CURRENT=$(yabai -m query --spaces 2>/dev/null | jq 'length' 2>/dev/null || echo 0)
-
-if [ "$CURRENT" -lt "$TARGET_SPACES" ]; then
-    for i in $(seq $((CURRENT + 1)) "$TARGET_SPACES"); do
-        yabai -m space --create 2>/dev/null || true
-    done
-fi
-
 # ── Window Rules ────────────────────────────────────────────
 # Ctrl+Space uses the normal ChatGPT app, not a separate scratchpad space.
 yabai -m rule --add label=chatgpt-float app="^ChatGPT$" subrole="^AXStandardWindow$" manage=off sub-layer=above
@@ -102,9 +92,16 @@ $HOME/.config/yabai/scripts/secondary_bsp.sh >/dev/null 2>&1 || true
 yabai -m signal --add event=display_added action="$HOME/.config/yabai/scripts/secondary_bsp.sh"
 yabai -m signal --add event=display_removed action="$HOME/.config/yabai/scripts/secondary_bsp.sh"
 
-# ── Enforce 5-window limit on startup ───────────────────────
-# Handles windows restored before yabai started
-$HOME/.config/yabai/scripts/enforce_limit_on_startup.sh >/dev/null 2>&1 &
+# Have all numbered main-display desktops ready, without moving windows or deleting Spaces.
+(
+    # The Dock may still be settling when yabai starts at login.
+    sleep 2
+    "$HOME/.config/skhd/scripts/focus_or_create_space.sh" startup || {
+        sleep 1
+        "$HOME/.config/skhd/scripts/focus_or_create_space.sh" startup
+    }
+    "$HOME/.config/yabai/scripts/enforce_limit_on_startup.sh" >/dev/null 2>&1
+) &
 
 # ── Window Borders ──────────────────────────────────────────
 borders style=round width=5.0 active_color=0xffd79921 inactive_color=0xffd79921 blacklist="iPhone Mirroring" &

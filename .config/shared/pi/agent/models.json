@@ -134,14 +134,14 @@
         }
       }
     },
-    "omlx-oq4": {
-      "baseUrl": "http://127.0.0.1:8089/v1",
+    "omlx-qwen4": {
+      "baseUrl": "http://127.0.0.1:8092/v1",
       "api": "openai-completions",
-      "apiKey": "!cat \"$HOME/.omlx/inkling-api-key\"",
+      "apiKey": "!cat ~/.local/state/omlx-qwen4/api-key",
       "models": [
         {
-          "id": "Inkling-2-Mini-Uncensored-oQ4-mtp",
-          "name": "Inkling 2 Mini Uncensored oQ4 (oMLX)",
+          "id": "Qwen4-35B-A3B-Uncensored-oQ6e-mtp",
+          "name": "Qwen4 35B A3B Uncensored oQ6e (Mac oMLX)",
           "reasoning": true,
           "thinkingLevelMap": {
             "off": "none",
@@ -155,8 +155,8 @@
             "text",
             "image"
           ],
-          "contextWindow": 1048576,
-          "maxTokens": 16384
+          "contextWindow": 32768,
+          "maxTokens": 8192
         }
       ]
     }
