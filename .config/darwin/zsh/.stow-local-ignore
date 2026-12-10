@@ -1,2 +1,3 @@
 __pycache__
 ^mlx_whisper\.py$
+^(test_)?llm_servers\.py$

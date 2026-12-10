@@ -4,6 +4,17 @@ local app_icons = require("helpers.app_icons")
 
 local spaces, brackets, paddings = {}, {}, {}
 
+local occupied, pending, active = {}, {}, {}
+local amber = 0xffc49a52
+sbar.add("event", "window_overflow")
+
+local function draw(sid)
+  local visible = occupied[sid] or pending[sid] or false
+  spaces[sid]:set({ drawing = visible, icon = { color = pending[sid] and amber or colors.white } })
+  brackets[sid]:set({ drawing = visible })
+  paddings[sid]:set({ drawing = visible })
+end
+
 for i = 1, 10 do
   local space = sbar.add("space", "space." .. i, {
     space = i, drawing = false, updates = true,
@@ -40,6 +51,8 @@ for i = 1, 10 do
   -- Display-only: no click handler, desktop switching, or preview popup.
   space:subscribe("space_change", function(env)
     local selected = env.SELECTED == "true"
+    active[i] = selected
+    if selected and pending[i] then pending[i] = nil; draw(i) end
     space:set({
       icon = { highlight = selected },
       label = { highlight = selected },
@@ -52,17 +65,23 @@ for i = 1, 10 do
 end
 
 local observer = sbar.add("item", "spaces.observer", { drawing = false, updates = true })
+observer:subscribe("window_overflow", function(env)
+  local sid = tonumber(env.TARGET)
+  if not spaces[sid] or active[sid] then return end
+  pending[sid] = true
+  draw(sid)
+end)
 observer:subscribe("space_windows_change", function(env)
   local sid = tonumber(env.INFO.space)
   if not spaces[sid] then return end
-  local icon_line, occupied = "", false
+  local icon_line = ""
   for app, count in pairs(env.INFO.apps) do
     if count > 0 then
-      occupied = true
       icon_line = icon_line .. " " .. (app_icons[app] or app_icons["default"])
     end
   end
-  spaces[sid]:set({ drawing = occupied, label = { string = icon_line, drawing = icon_line ~= "" } })
-  brackets[sid]:set({ drawing = occupied })
-  paddings[sid]:set({ drawing = occupied })
+  occupied[sid] = icon_line ~= ""
+  if not occupied[sid] then pending[sid] = nil end
+  spaces[sid]:set({ label = { string = icon_line, drawing = occupied[sid] } })
+  draw(sid)
 end)

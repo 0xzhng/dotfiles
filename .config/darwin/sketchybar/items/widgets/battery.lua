@@ -19,14 +19,15 @@ battery:subscribe({ "routine", "forced", "power_source_change", "system_woke" },
   sbar.exec("pmset -g batt && pmset -g custom", function(result, code)
     local value = code == 0 and tonumber(result:match("(%d+)%%")) or nil
     if not value then battery:set({ label = "--" }); return end
+    local source = result:match("Now drawing from '([^']+)'")
     local charging = result:find("; charging;", 1, true) ~= nil
     local icon = icons.battery._100
     if charging then icon = icons.battery.charging
+    elseif source == "AC Power" then icon = icons.battery.plugged
     elseif value <= 10 then icon = icons.battery._0
     elseif value <= 25 then icon = icons.battery._25
     elseif value <= 50 then icon = icons.battery._50
     elseif value <= 75 then icon = icons.battery._75 end
-    local source = result:match("Now drawing from '([^']+)'")
     local color = power.color(power.mode(result, source))
     battery:set({ icon = { string = icon, color = color }, label = { string = value .. "%", color = color } })
   end)

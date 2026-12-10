@@ -5,6 +5,9 @@
 !.config/shared/pi/agent/extensions/
 .config/shared/pi/agent/extensions/*
 !.config/shared/pi/agent/extensions/codex-usage.ts
+!.config/shared/pi/agent/packages/
+.config/shared/pi/agent/packages/*
+!.config/shared/pi/agent/packages/pi-tps-stats/
 !.config/shared/pi/agent/pi-gondolin
 !.config/shared/pi/agent/SYSTEM.md
 !.config/shared/pi/agent/settings.json

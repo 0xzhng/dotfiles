@@ -17,6 +17,20 @@
       ],
       "lifecycle": "lazy",
       "cwd": "~/mcp/server/brightspace",
+      "env": {
+        "BRIGHTSPACE_HEADLESS": "true"
+      },
+      "exposure": "deferred"
+    },
+    "imessage": {
+      "command": "uv",
+      "args": [
+        "run",
+        "mac-messages-mcp",
+        "--duo-only"
+      ],
+      "lifecycle": "lazy",
+      "cwd": "~/mcp/server/imessage",
       "exposure": "deferred"
     },
     "wireshark": {

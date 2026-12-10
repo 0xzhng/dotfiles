@@ -36,6 +36,7 @@ local icons = {
 			_25 = "􀛩",
 			_0 = "􀛪",
 			charging = "􀢋",
+			plugged = "🔌",
 		},
 		wifi = {
 			upload = "􀄨",
@@ -78,6 +79,7 @@ local icons = {
 			_25 = "",
 			_0 = "",
 			charging = "",
+			plugged = "",
 		},
 		wifi = {
 			upload = "",

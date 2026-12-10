@@ -37,18 +37,19 @@ wifi:subscribe({ "routine", "forced", "wifi_change", "system_woke" }, function(e
   if env.SENDER == "system_woke" or env.SENDER == "wifi_change" then previous = nil end
   busy = true
   -- Select the link row once; IPv4/IPv6 rows repeat the same counters.
-  sbar.exec([[netstat -ibn -I en0 | awk '$3 ~ /^<Link#/ {print $7, $10; exit}']], function(result, code)
+  sbar.exec([[iface=$(printf 'show State:/Network/Global/IPv4\nshow State:/Network/Global/IPv6\n' | scutil | awk '$1 == "PrimaryInterface" {print $3; exit}')
+    [ -n "$iface" ] && netstat -ibn -I "$iface" | awk '$3 ~ /^<Link#/ {print $1, $(NF-4), $(NF-1); exit}']], function(result, code)
     busy = false
-    local rx, tx = result:match("^(%d+)%s+(%d+)")
+    local iface, rx, tx = result:match("^(%S+)%s+(%d+)%s+(%d+)")
     rx, tx = tonumber(rx), tonumber(tx)
     local now = os.time()
     local up, down = "--", "--"
     if code == 0 and rx and tx then
-      if previous and now > previous.time and rx >= previous.rx and tx >= previous.tx then
+      if previous and previous.iface == iface and now > previous.time and rx >= previous.rx and tx >= previous.tx then
         up = stats.rate((tx - previous.tx) / (now - previous.time))
         down = stats.rate((rx - previous.rx) / (now - previous.time))
       end
-      previous = { rx = rx, tx = tx, time = now }
+      previous = { iface = iface, rx = rx, tx = tx, time = now }
     else
       previous = nil
     end
@@ -58,6 +59,6 @@ wifi:subscribe({ "routine", "forced", "wifi_change", "system_woke" }, function(e
 end)
 for _, item in ipairs({ wifi, upload, download }) do
   item:subscribe("mouse.clicked", function()
-    sbar.exec("open 'x-apple.systempreferences:com.apple.wifi-settings-extension'")
+    sbar.exec("open 'x-apple.systempreferences:com.apple.Network-Settings.extension'")
   end)
 end

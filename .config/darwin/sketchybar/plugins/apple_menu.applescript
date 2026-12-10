@@ -1,3 +1,4 @@
+use framework "AppKit"
 use scripting additions
 
 on run argv
@@ -14,12 +15,31 @@ on run argv
   else if menuAction is "sleep" then
     do shell script "/usr/bin/pmset sleepnow"
   else if menuAction is "restart" then
-    display dialog "Are you sure you want to restart this Mac? Save your work before continuing." with title "Restart" with icon caution buttons {"Cancel", "Restart"} default button "Cancel" cancel button "Cancel"
-    tell application "System Events" to restart
+    if confirmPowerAction("Restart", "restart") then tell application "System Events" to restart
   else if menuAction is "shutdown" then
-    display dialog "Are you sure you want to shut down this Mac? Save your work before continuing." with title "Shut Down" with icon caution buttons {"Cancel", "Shut Down"} default button "Cancel" cancel button "Cancel"
-    tell application "System Events" to shut down
+    if confirmPowerAction("Shut Down", "shut down") then tell application "System Events" to shut down
   else
     error "Unknown Apple menu action."
   end if
 end run
+
+on confirmPowerAction(actionTitle, actionVerb)
+  set dialogApp to current application's NSApplication's sharedApplication()
+  dialogApp's setActivationPolicy:(current application's NSApplicationActivationPolicyAccessory)
+
+  set prompt to current application's NSAlert's alloc()'s init()
+  prompt's setAlertStyle:(current application's NSAlertStyleWarning)
+  prompt's setMessageText:actionTitle
+  prompt's setInformativeText:("Are you sure you want to " & actionVerb & " this Mac? Save your work before continuing.")
+  set actionButton to prompt's addButtonWithTitle:actionTitle
+  set cancelButton to prompt's addButtonWithTitle:"Cancel"
+  actionButton's setKeyEquivalent:""
+  cancelButton's setKeyEquivalent:(character id 27)
+  cancelButton's setKeyEquivalentModifierMask:0
+
+  -- Use a regular Space-local window instead of a system-wide Standard Additions dialog.
+  set dialogWindow to prompt's |window|()
+  dialogWindow's setCollectionBehavior:(current application's NSWindowCollectionBehaviorFullScreenAuxiliary)
+  dialogApp's activateIgnoringOtherApps:true
+  return (prompt's runModal()) is (current application's NSAlertFirstButtonReturn)
+end confirmPowerAction

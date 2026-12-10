@@ -33,7 +33,7 @@ apple.listeners["mouse.clicked"]()
 assert(apple.properties.popup.drawing == true)
 apple.listeners["mouse.clicked"]()
 assert(apple.properties.popup.drawing == false)
-for _, event in ipairs({ "mouse.exited.global", "front_app_switched", "system_woke" }) do
+for _, event in ipairs({ "mouse.exited.global", "front_app_switched", "space_change", "display_change", "system_woke" }) do
   apple.listeners["mouse.clicked"]()
   apple.listeners[event]()
   assert(apple.properties.popup.drawing == false, event)
@@ -49,7 +49,10 @@ for _, action in ipairs({ "about", "settings", "lock", "sleep", "restart", "shut
   apple.listeners["mouse.clicked"]()
   row.listeners["mouse.clicked"]()
   assert(apple.properties.popup.drawing == false)
-  assert(commands[#commands] == 'osascript "$CONFIG_DIR/plugins/apple_menu.applescript" ' .. action)
+  local command = (action == "restart" or action == "shutdown")
+    and '/usr/bin/python3 "$CONFIG_DIR/plugins/power_prompt.py" '
+    or 'osascript "$CONFIG_DIR/plugins/apple_menu.applescript" '
+  assert(commands[#commands] == command .. action)
 end
 assert(#commands == 6)
 print("Apple popup toggle, dismissal, hover, and all six action routes passed (system actions mocked).")

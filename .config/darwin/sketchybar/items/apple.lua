@@ -23,7 +23,7 @@ end
 apple:subscribe("mouse.clicked", function()
   apple:set({ popup = { drawing = "toggle" } })
 end)
-apple:subscribe({ "mouse.exited.global", "front_app_switched", "system_woke" }, close_menu)
+apple:subscribe({ "mouse.exited.global", "front_app_switched", "space_change", "display_change", "system_woke" }, close_menu)
 
 for _, entry in ipairs({
   { "about", "About This Mac" },
@@ -58,6 +58,9 @@ for _, entry in ipairs({
   row:subscribe("mouse.clicked", function()
     close_menu()
     row:set({ background = { color = colors.transparent } })
-    sbar.exec('osascript "$CONFIG_DIR/plugins/apple_menu.applescript" ' .. action)
+    local command = (action == "restart" or action == "shutdown")
+      and '/usr/bin/python3 "$CONFIG_DIR/plugins/power_prompt.py" '
+      or 'osascript "$CONFIG_DIR/plugins/apple_menu.applescript" '
+    sbar.exec(command .. action)
   end)
 end

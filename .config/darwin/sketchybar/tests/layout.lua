@@ -72,7 +72,19 @@ for i = 1, 10 do
   assert(not listeners["mouse.clicked"] or not listeners["mouse.clicked"][name])
 end
 
-local now, response, status = 100, "10000 2000", 0
+local mark = listeners.window_overflow[observer]
+local visit = listeners.space_change["space.5"]
+mark({ TARGET = "5" })
+local amber = items["space.5"].properties.icon.color
+assert(amber and amber ~= require("colors").white)
+update_space({ INFO = { space = 5, apps = { Ghostty = 1 } } })
+assert(items["space.5"].properties.icon.color == amber)
+visit({ SELECTED = "true" })
+visit({ SELECTED = "false" })
+update_space({ INFO = { space = 5, apps = { Ghostty = 1 } } })
+assert(items["space.5"].properties.icon.color == require("colors").white)
+
+local now, response, status = 100, "en0 10000 2000", 0
 local real_time = os.time
 os.time = function() return now end
 sbar.exec = function(command, callback)
@@ -87,17 +99,33 @@ assert(items["widgets.wifi.download"].properties.icon.drawing == false)
 local update_wifi = listeners.routine["widgets.wifi"]
 update_wifi({ SENDER = "forced" })
 assert(items["widgets.wifi.upload"].properties.label == "--")
-now, response = 102, "12048 3024"
+now, response = 102, "en0 12048 3024"
 update_wifi({ SENDER = "routine" })
 assert(items["widgets.wifi.upload"].properties.label == "512 B/s")
 assert(items["widgets.wifi.download"].properties.label == "1.0 KB/s")
-now, response = 104, "1 1"
+now, response = 103, "en7 99999 99999"
+update_wifi({ SENDER = "routine" })
+assert(items["widgets.wifi.upload"].properties.label == "--")
+now, response = 104, "en7 1 1"
 update_wifi({ SENDER = "routine" })
 assert(items["widgets.wifi.upload"].properties.label == "--")
 now, response, status = 106, "", 1
 update_wifi({ SENDER = "routine" })
 assert(items["widgets.wifi.download"].properties.label == "--")
 os.time = real_time
+
+local icons = require("icons").battery
+require("items.widgets.battery")
+for _, case in ipairs({
+  {"AC Power", "AC attached; not charging", icons.plugged},
+  {"AC Power", "charged", icons.plugged},
+  {"AC Power", "charging", icons.charging},
+  {"Battery Power", "discharging", icons._100},
+}) do
+  sbar.exec = function(_, cb) cb("Now drawing from '" .. case[1] .. "'\n80%; " .. case[2] .. ";", 0) end
+  listeners.routine["widgets.battery"]()
+  assert(items["widgets.battery"].properties.icon.string == case[3])
+end
 
 sbar.exec = function(_, callback) callback(fixture, 0) end
 require("items.widgets.ram")

@@ -4,6 +4,9 @@
   "defaultModel": "gpt-6.2-sol",
   "defaultThinkingLevel": "medium",
   "transport": "sse",
+  "contextMode": {
+    "excludeTools": ["tool_search"]
+  },
   "thinkingBudgets": {
     "minimal": 1024,
     "low": 4096,
@@ -31,8 +34,7 @@
     "npm:@calesennett/pi-codex-fast",
     "npm:@justjoshn/pi-google-oauth-v2",
     "npm:pi-mobile",
-    "npm:pi-tps-stats",
-    "npm:pi-token-speed"
+    "~/dotfiles/.config/shared/pi/agent/packages/pi-tps-stats"
   ],
   "extensions": [
     "~/dotfiles/.config/shared/pi/agent/extensions/codex-usage.ts"
